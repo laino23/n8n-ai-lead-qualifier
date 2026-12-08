@@ -1,0 +1,69 @@
+{
+  "name": "Demo - AI Agent qualifica lead (Ollama)",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Ciao! Sono l'assistente virtuale. Mi racconti di cosa ha bisogno la sua azienda?",
+        "options": {
+          "title": "Assistente Lead"
+        }
+      },
+      "id": "a1b2c3d4-0001-4000-8000-000000000001",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 0],
+      "webhookId": "demo-lead-qualifier"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Sei un assistente commerciale di un'agenzia di automazione (n8n, AI agent).\nObiettivo: qualificare il lead con una conversazione breve e cortese, UNA domanda alla volta.\nRaccogli: 1) nome azienda e settore, 2) processo da automatizzare, 3) urgenza (quando), 4) budget indicativo, 5) email di contatto con consenso a essere ricontattato.\nRegole: rispondi nella lingua dell'utente; non inventare prezzi; se il lead chiede un preventivo, di' che un consulente lo ricontatterà.\nQuando hai tutte le informazioni, ringrazia e chiudi con un blocco JSON su una riga:\nLEAD_JSON {\"azienda\":\"\",\"settore\":\"\",\"bisogno\":\"\",\"urgenza\":\"alta|media|bassa\",\"budget\":\"\",\"email\":\"\",\"consenso\":true,\"score\":0}\nCalcolo score (0-100): bisogno chiaro +30, urgenza alta +25 / media +15, budget indicato +25, email con consenso +20."
+        }
+      },
+      "id": "a1b2c3d4-0002-4000-8000-000000000002",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [260, 0]
+    },
+    {
+      "parameters": {
+        "model": "llama3.1:8b",
+        "options": {
+          "temperature": 0.3
+        }
+      },
+      "id": "a1b2c3d4-0003-4000-8000-000000000003",
+      "name": "Ollama Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [180, 220]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "a1b2c3d4-0004-4000-8000-000000000004",
+      "name": "Memoria conversazione",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [360, 220]
+    }
+  ],
+  "connections": {
+    "Chat Trigger": {
+      "main": [[{ "node": "AI Agent", "type": "main", "index": 0 }]]
+    },
+    "Ollama Chat Model": {
+      "ai_languageModel": [[{ "node": "AI Agent", "type": "ai_languageModel", "index": 0 }]]
+    },
+    "Memoria conversazione": {
+      "ai_memory": [[{ "node": "AI Agent", "type": "ai_memory", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
